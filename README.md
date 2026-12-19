@@ -4,6 +4,7 @@ Convert any photo into colored text-character (ASCII) art, either as a crisp sta
 
 ## Files
 
+- `pixelher/` — Complete client-side Next.js web application (**PixelHer**: upload, live pixelation controls, 5-stage pixelation animation, before/after slider, and PNG/JPG/GIF/MP4 export). See [`pixelher/README.md`](pixelher/README.md) for setup and usage.
 - `photo_ascii.py` — Generates a static colored text-character portrait PNG (`<name>_ascii.png`) on a dark `#050505` background.
 - `photo_ascii_animation.py` — Animates thousands of scattered glowing particles swirling into the exact character grid from `photo_ascii.py`, morphing into characters, and holding with a subtle shimmer effect (live window or H.264 MP4 export).
 

@@ -1,0 +1,186 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --studio-pink: #ff4d8d;
+  --studio-pink-soft: #ff85b3;
+  --studio-blue: #7dd3fc;
+  --studio-track: rgba(255, 255, 255, 0.14);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #050507;
+  color: #f5f5f8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: #050507;
+  color: #f5f5f8;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visually hidden utility (accessible to screen readers; reveals on focus for skip links) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Subtle dark editorial scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #09090d;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2b2b3b;
+  border-radius: 999px;
+  border: 2px solid #09090d;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3d3d54;
+}
+
+/* Custom Range Sliders (separate WebKit and Firefox pseudo-selectors per standards) */
+input[type="range"].studio-range {
+  --slider-track-size: 6px;
+  --slider-thumb-size: 18px;
+  --slider-track-color: var(--studio-track);
+  --slider-fill-color: var(--studio-pink);
+  --slider-thumb-color: #ffffff;
+  --slider-progress: 50%;
+
+  appearance: none;
+  -webkit-appearance: none;
+  inline-size: 100%;
+  block-size: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].studio-range::-webkit-slider-runnable-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--slider-fill-color) var(--slider-progress),
+    var(--slider-track-color) var(--slider-progress)
+  );
+}
+
+input[type="range"].studio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  margin-block-start: calc(
+    (var(--slider-track-size) - var(--slider-thumb-size)) / 2
+  );
+  border: 2px solid var(--slider-fill-color);
+  border-radius: 999px;
+  background: var(--slider-thumb-color);
+  box-shadow: 0 0 12px rgba(255, 77, 141, 0.45);
+  transition: transform 0.14s ease;
+}
+
+input[type="range"].studio-range::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+input[type="range"].studio-range::-moz-range-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: 999px;
+  background: var(--slider-track-color);
+}
+
+input[type="range"].studio-range::-moz-range-progress {
+  block-size: var(--slider-track-size);
+  border-radius: 999px;
+  background: var(--slider-fill-color);
+}
+
+input[type="range"].studio-range::-moz-range-thumb {
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  border: 2px solid var(--slider-fill-color);
+  border-radius: 999px;
+  background: var(--slider-thumb-color);
+  box-shadow: 0 0 12px rgba(255, 77, 141, 0.45);
+}
+
+input[type="range"].studio-range:focus-visible {
+  outline: 2px solid var(--studio-pink-soft);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* Native <progress> styling for export progress (separate WebKit and Firefox blocks) */
+progress.studio-progress {
+  --progress-bar-radius: 999px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  inline-size: 100%;
+  block-size: 8px;
+  border-radius: var(--progress-bar-radius);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+progress.studio-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress.studio-progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #ff4d8d, #7dd3fc);
+  border-radius: var(--progress-bar-radius);
+  transition: inline-size 0.2s ease-out;
+}
+
+progress.studio-progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #ff4d8d, #7dd3fc);
+  border-radius: var(--progress-bar-radius);
+}
+
+/* Crisp pixel canvas rendering helper */
+.pixel-canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+@media (forced-colors: active) {
+  input[type="range"].studio-range:focus-visible,
+  :where(a, button, [role="slider"]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+}
