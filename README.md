@@ -7,6 +7,7 @@ Convert any photo into colored text-character (ASCII) art, either as a crisp sta
 - `pixelher/` — Complete client-side Next.js web application (**PixelHer**: upload, live pixelation controls, 5-stage pixelation animation, before/after slider, and PNG/JPG/GIF/MP4 export). See [`pixelher/README.md`](pixelher/README.md) for setup and usage.
 - `photo_ascii.py` — Generates a static colored text-character portrait PNG (`<name>_ascii.png`) on a dark `#050505` background.
 - `photo_ascii_animation.py` — Animates thousands of scattered glowing particles swirling into the exact character grid from `photo_ascii.py`, morphing into characters, and holding with a subtle shimmer effect (live window or H.264 MP4 export).
+- `video_ascii.py` — Streams any video (`mp4`/`mov`/`mkv`/`webm`) into a temporally stable colored ASCII-character MP4 or GIF with audio muxing, rotation handling, and optional particle intro.
 
 ---
 
@@ -38,11 +39,13 @@ For static images (`photo_ascii.py`) only:
 python3 -m pip install pygame-ce numpy pillow
 ```
 
-For both static images and animations / MP4 export (`photo_ascii_animation.py`):
+For both static images and animations / video export (`photo_ascii_animation.py`, `video_ascii.py`):
 
 ```bash
-python3 -m pip install pygame-ce numpy pillow imageio imageio-ffmpeg
+python3 -m pip install -r requirements.txt
 ```
+
+*(Ensure `ffmpeg` is installed on macOS: `brew install ffmpeg`.)*
 
 > **Note for Python 3.14 / macOS users:** Install `pygame-ce` (Pygame Community Edition, which provides `import pygame`) instead of `pygame` (`2.6.1`), whose macOS Python 3.14 wheel omits `font` and extended PNG support. If you already have `pygame` installed and see a `font module not available` error, swap it with:
 > ```bash
@@ -148,6 +151,54 @@ python3 photo_ascii_animation.py photo.png --export -o out.mp4 --width 1080 --ch
 2. **Swirl & Gather (`--seconds`, default `4s`):** With staggered random delays and arrival times, dots fly toward their grid positions along curved swirl trajectories using ease-out cubic motion, leaving soft decaying color trails.
 3. **Character Morph:** As each dot approaches its slot (`u >= 0.78`), it cross-fades into its corresponding ASCII glyph, progressively sharpening the portrait.
 4. **Hold & Shimmer (`2s`):** Once all particles settle, the completed portrait holds for 2 seconds with a gentle wave shimmer and breathing glow.
+
+---
+
+### 3. Video-to-ASCII Converter (`video_ascii.py`)
+
+Convert any video (`mp4`, `mov`, `mkv`, `webm`) into a temporally stable colored ASCII-character MP4 or GIF matching `photo_ascii.py`'s exact look:
+
+```bash
+python3 video_ascii.py clip.mp4
+```
+
+Trim, sharpen grid detail, and increase temporal smoothing:
+
+```bash
+python3 video_ascii.py clip.mp4 --width 1280 --char-size 8 --smooth 0.5 --start 2 --end 10
+```
+
+Matrix green / monochrome styles, scene-cut reset, particle intro, or GIF export:
+
+```bash
+python3 video_ascii.py clip.mp4 --mode green --scene-cut --workers 4
+python3 video_ascii.py clip.mp4 --mode mono --invert --no-keep-audio
+python3 video_ascii.py clip.mp4 --particle-intro --max-frames 90
+python3 video_ascii.py clip.mp4 --gif -o clip_ascii.gif --max-frames 60
+```
+
+#### Key Options (`video_ascii.py`)
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `video` | *(required)* | Input video file (`mp4`, `mov`, `mkv`, `webm`, etc.) |
+| `-o`, `--output` | `<stem>_ascii.mp4` | Output MP4 or GIF file path |
+| `--width` | `1080` | Target output width in pixels (auto-aligned to even H.264 dimensions) |
+| `--char-size` | `10` | Font size in pixels |
+| `--edge-boost` | `1.5` | Gradient edge boost for character density |
+| `--fps` | source FPS | Output constant frame rate |
+| `--start` / `--end` | `None` | Trim timestamps in seconds |
+| `--max-frames` | `None` | Limit frames processed (handy for fast tests) |
+| `--smooth` | `0.35` | Exponential moving average smoothing (`0..1`) + glyph hysteresis |
+| `--scene-cut` | `False` | Reset EMA/hysteresis on sharp scene transitions |
+| `--keep-audio` / `--no-keep-audio` | `True` | Preserve trimmed source audio track in sync |
+| `--preview` | `False` | Show live Pygame preview window while encoding |
+| `--crf` | `18` | H.264 encoding quality (`0–51`, lower = higher quality) |
+| `--workers` | `1` | Multiprocessing worker count for frame resize/luminance preprocessing |
+| `--mode` | `color` | Palette style: `color`, `mono`, or `green` |
+| `--invert` | `False` | Invert luminance before glyph mapping |
+| `--particle-intro` | `False` | Prepend a `ParticleAnimator` gather intro using the first frame |
+| `--gif` | `False` | Export as palette-optimized animated GIF |
 
 ---
 
